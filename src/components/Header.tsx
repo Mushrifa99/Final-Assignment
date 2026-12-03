@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -89,11 +88,7 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="container nav">
-        <Link
-          href="/"
-          className="brand"
-          onClick={() => setOpen(false)}
-        >
+        <Link href="/" className="brand" onClick={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/logo.svg" alt="" />
           <span>
@@ -101,10 +96,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav
-          className={`nav-links ${open ? "open" : ""}`}
-          aria-label="Main"
-        >
+        <nav className={`nav-links ${open ? "open" : ""}`} aria-label="Main">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -135,9 +127,7 @@ export default function Header() {
             aria-label={`Cart, ${count} items`}
           >
             <ShoppingCart size={20} />
-            {ready && count > 0 && (
-              <span className="cart-count">{count}</span>
-            )}
+            {ready && count > 0 && <span className="cart-count">{count}</span>}
           </Link>
 
           {authChecked && (
@@ -153,10 +143,7 @@ export default function Header() {
                     Sign in
                   </Link>
 
-                  <Link
-                    href="/signup"
-                    className="btn btn-sm btn-hide-sm"
-                  >
+                  <Link href="/signup" className="btn btn-sm btn-hide-sm">
                     Join
                   </Link>
                 </>

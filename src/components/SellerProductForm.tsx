@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Image from "next/image";
 
 export default function SellerProductForm() {
   const [title, setTitle] = useState("");
@@ -222,7 +223,7 @@ export default function SellerProductForm() {
 
           {frontPreview && (
             <div className="upload-preview">
-              <img src={frontPreview} alt="Front image preview" />
+              <Image src={frontPreview} alt="Front image preview" width={100} height={100} />
               <span>Front image</span>
             </div>
           )}
@@ -246,7 +247,7 @@ export default function SellerProductForm() {
 
           {backPreview && (
             <div className="upload-preview">
-              <img src={backPreview} alt="Back image preview" />
+              <Image src={backPreview} alt="Back image preview" width={100} height={100} />
               <span>Back image</span>
             </div>
           )}

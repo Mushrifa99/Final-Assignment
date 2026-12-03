@@ -5,7 +5,6 @@ import type { Product, Service } from "@/types";
 import { getRelated } from "@/data/products";
 import { services as sampleServices } from "@/data/services";
 
-// Product database row
 type CatalogRow = RowDataPacket & {
   id: number;
   slug: string;
@@ -13,18 +12,42 @@ type CatalogRow = RowDataPacket & {
   tagline: string | null;
   description: string | null;
   type: string;
-  category_name: string;
+  category_name: string | null;
   price: string | number;
   old_price: string | number | null;
   front_image: string | null;
   back_image: string | null;
-  seller_name: string;
+  seller_name: string | null;
 };
 
-// Convert MySQL product into the Product type
+function normalizeImagePath(image: string | null): string {
+  const fallback =
+    "/images/products/ai-prompts-for-business-front.jpg";
+
+  if (!image?.trim()) return fallback;
+
+  let value = image.trim().replace(/\\/g, "/");
+
+  // Keep external image URLs unchanged.
+  if (/^(https?:\/\/|data:|blob:)/i.test(value)) {
+    return value;
+  }
+
+  // Convert public/uploads/... to /uploads/...
+  value = value.replace(/^\/?public\//i, "/");
+
+  // Ensure local image paths start with /
+  if (!value.startsWith("/")) {
+    value = `/${value}`;
+  }
+
+  return value;
+}
+
 function toProduct(row: CatalogRow): Product {
   const front =
-    row.front_image || "/images/products/ai-prompts-for-business-front.jpg";
+    row.front_image ||
+    "/images/products/ai-prompts-for-business-front.jpg";
 
   const back = row.back_image || front;
 
@@ -33,7 +56,7 @@ function toProduct(row: CatalogRow): Product {
     title: row.title,
     tagline: row.tagline || row.title,
     description: row.description || "",
-    category: row.category_name,
+    category: row.category_name || "Uncategorized",
     type: (
       [
         "ebook",
@@ -48,11 +71,14 @@ function toProduct(row: CatalogRow): Product {
         : "template"
     ) as Product["type"],
     price: Number(row.price),
-    oldPrice: row.old_price ? Number(row.old_price) : undefined,
+    oldPrice:
+      row.old_price !== null
+        ? Number(row.old_price)
+        : undefined,
     rating: 0,
     reviews: 0,
     sales: 0,
-    seller: row.seller_name,
+    seller: row.seller_name || "GreenMarket Seller",
     images: [front, back],
     imageLabels: ["Preview", "More details"],
     highlights: [
@@ -62,12 +88,14 @@ function toProduct(row: CatalogRow): Product {
     ],
     details: [
       { label: "Type", value: row.type },
+      { label: "Category", value: row.category_name || "Uncategorized" },
+      { label: "Seller", value: row.seller_name || "GreenMarket Seller" },
       { label: "Delivery", value: "Digital access" },
     ],
   };
 }
 
-// Get only approved products from MySQL
+// Get all approved marketplace products
 export async function getMarketplaceProducts(): Promise<Product[]> {
   try {
     const [rows] = await db().execute<CatalogRow[]>(
@@ -85,8 +113,8 @@ export async function getMarketplaceProducts(): Promise<Product[]> {
         p.back_image,
         u.name AS seller_name
       FROM products p
-      INNER JOIN categories c ON c.id = p.category_id
-      INNER JOIN users u ON u.id = p.seller_id
+      LEFT JOIN categories c ON c.id = p.category_id
+      LEFT JOIN users u ON u.id = p.seller_id
       WHERE p.status = 'approved'
       ORDER BY p.created_at DESC`
     );
@@ -94,15 +122,19 @@ export async function getMarketplaceProducts(): Promise<Product[]> {
     return rows.map(toProduct);
   } catch (error) {
     console.error("Marketplace products error:", error);
-    return [];
+    throw new Error("Unable to load marketplace products");
   }
 }
 
-// Get one approved product by slug
+// Get one approved product using its exact slug
 export async function getMarketplaceProduct(
   slug: string
 ): Promise<Product | undefined> {
   try {
+    const cleanSlug = decodeURIComponent(slug).trim();
+
+    console.log("Marketplace slug requested:", cleanSlug);
+
     const [rows] = await db().execute<CatalogRow[]>(
       `SELECT
         p.id,
@@ -118,22 +150,24 @@ export async function getMarketplaceProduct(
         p.back_image,
         u.name AS seller_name
       FROM products p
-      INNER JOIN categories c ON c.id = p.category_id
-      INNER JOIN users u ON u.id = p.seller_id
+      LEFT JOIN categories c ON c.id = p.category_id
+      LEFT JOIN users u ON u.id = p.seller_id
       WHERE p.slug = ?
         AND p.status = 'approved'
       LIMIT 1`,
-      [slug]
+      [cleanSlug]
     );
+
+    console.log("Marketplace product found:", rows.length);
 
     return rows.length > 0 ? toProduct(rows[0]) : undefined;
   } catch (error) {
     console.error("Marketplace product lookup error:", error);
-    return undefined;
+    throw new Error("Unable to look up marketplace product");
   }
 }
 
-// Related products helper
+// Related products
 export function getRelatedProducts(product: Product) {
   return getRelated(product);
 }
@@ -152,7 +186,7 @@ type ServiceRow = RowDataPacket & {
   features: unknown;
 };
 
-// Get approved services from MySQL
+// Get approved services
 export async function getMarketplaceServices(): Promise<Service[]> {
   try {
     const [rows] = await db().execute<ServiceRow[]>(

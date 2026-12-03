@@ -25,7 +25,12 @@ export const products: Product[] = [
     seller: "GreenMarket Studio",
     images: img("email-marketing-playbook"),
     imageLabels: ebookLabels,
-    highlights: ["Build a list from zero", "Subject lines that get opened", "Automation flows that run 24/7", "Tracking opens, clicks and sales"],
+    highlights: [
+      "Build a list from zero",
+      "Subject lines that get opened",
+      "Automation flows that run 24/7",
+      "Tracking opens, clicks and sales",
+    ],
     details: [
       { label: "Format", value: "PDF" },
       { label: "Pages", value: "128" },
@@ -50,7 +55,12 @@ export const products: Product[] = [
     seller: "GreenMarket Studio",
     images: img("virtual-assistant-handbook"),
     imageLabels: ebookLabels,
-    highlights: ["Find your first 3 clients", "Pricing your services", "Tools and daily workflows", "Contracts and invoices"],
+    highlights: [
+      "Find your first 3 clients",
+      "Pricing your services",
+      "Tools and daily workflows",
+      "Contracts and invoices",
+    ],
     details: [
       { label: "Format", value: "PDF" },
       { label: "Pages", value: "104" },
@@ -75,7 +85,12 @@ export const products: Product[] = [
     seller: "GreenMarket Studio",
     images: img("web-dev-roadmap"),
     imageLabels: ebookLabels,
-    highlights: ["Month-by-month plan", "Projects for your portfolio", "Next.js, TypeScript, MySQL", "Interview preparation"],
+    highlights: [
+      "Month-by-month plan",
+      "Projects for your portfolio",
+      "Next.js, TypeScript, MySQL",
+      "Interview preparation",
+    ],
     details: [
       { label: "Format", value: "PDF" },
       { label: "Pages", value: "86" },
@@ -100,7 +115,12 @@ export const products: Product[] = [
     seller: "GreenMarket Studio",
     images: img("ai-prompts-for-business"),
     imageLabels: ebookLabels,
-    highlights: ["Marketing and sales prompts", "Customer service replies", "Reports and summaries", "Prompt-writing formulas"],
+    highlights: [
+      "Marketing and sales prompts",
+      "Customer service replies",
+      "Reports and summaries",
+      "Prompt-writing formulas",
+    ],
     details: [
       { label: "Format", value: "PDF" },
       { label: "Pages", value: "72" },
@@ -125,7 +145,12 @@ export const products: Product[] = [
     seller: "Code Lab",
     images: img("nextjs-fullstack-course"),
     imageLabels: otherLabels,
-    highlights: ["40 video lessons", "Source code included", "Auth, payments, MySQL", "Certificate on completion"],
+    highlights: [
+      "40 video lessons",
+      "Source code included",
+      "Auth, payments, MySQL",
+      "Certificate on completion",
+    ],
     details: [
       { label: "Length", value: "12 hours" },
       { label: "Level", value: "Beginner to intermediate" },
@@ -149,7 +174,12 @@ export const products: Product[] = [
     seller: "Pixel House",
     images: img("uiux-bootcamp"),
     imageLabels: otherLabels,
-    highlights: ["Figma from scratch", "User research basics", "Design 3 real apps", "Portfolio review checklist"],
+    highlights: [
+      "Figma from scratch",
+      "User research basics",
+      "Design 3 real apps",
+      "Portfolio review checklist",
+    ],
     details: [
       { label: "Length", value: "9 hours" },
       { label: "Level", value: "Beginner" },
@@ -172,7 +202,12 @@ export const products: Product[] = [
     seller: "Pixel House",
     images: img("neon-logo-pack"),
     imageLabels: otherLabels,
-    highlights: ["50 vector logos (SVG, AI)", "Neon and flat versions", "Free fonts list", "Commercial licence"],
+    highlights: [
+      "50 vector logos (SVG, AI)",
+      "Neon and flat versions",
+      "Free fonts list",
+      "Commercial licence",
+    ],
     details: [
       { label: "Formats", value: "SVG, AI, PNG" },
       { label: "Files", value: "50 logos" },
@@ -194,7 +229,12 @@ export const products: Product[] = [
     seller: "Pixel House",
     images: img("dashboard-ui-kit"),
     imageLabels: otherLabels,
-    highlights: ["120 screens", "Light and dark modes", "Auto-layout components", "Design tokens file"],
+    highlights: [
+      "120 screens",
+      "Light and dark modes",
+      "Auto-layout components",
+      "Design tokens file",
+    ],
     details: [
       { label: "Format", value: "Figma" },
       { label: "Screens", value: "120" },
@@ -216,7 +256,12 @@ export const products: Product[] = [
     seller: "Code Lab",
     images: img("landing-page-templates"),
     imageLabels: otherLabels,
-    highlights: ["10 ready templates", "TypeScript and CSS", "Fully responsive", "Lifetime updates"],
+    highlights: [
+      "10 ready templates",
+      "TypeScript and CSS",
+      "Fully responsive",
+      "Lifetime updates",
+    ],
     details: [
       { label: "Framework", value: "Next.js 14" },
       { label: "Language", value: "TypeScript" },
@@ -238,7 +283,12 @@ export const products: Product[] = [
     seller: "Neon Studio",
     images: img("ai-art-prompt-pack"),
     imageLabels: otherLabels,
-    highlights: ["300 tested prompts", "60 sample images", "Style guide", "Works with major AI tools"],
+    highlights: [
+      "300 tested prompts",
+      "60 sample images",
+      "Style guide",
+      "Works with major AI tools",
+    ],
     details: [
       { label: "Prompts", value: "300" },
       { label: "Samples", value: "60 images" },
@@ -260,7 +310,12 @@ export const products: Product[] = [
     seller: "Data Desk",
     images: img("data-analysis-templates"),
     imageLabels: otherLabels,
-    highlights: ["8 dashboard templates", "Pivot table guide", "Sample datasets", "Formula cheat sheet"],
+    highlights: [
+      "8 dashboard templates",
+      "Pivot table guide",
+      "Sample datasets",
+      "Formula cheat sheet",
+    ],
     details: [
       { label: "Formats", value: "XLSX, Google Sheets" },
       { label: "Templates", value: "8" },
@@ -281,7 +336,12 @@ export const products: Product[] = [
     seller: "Code Lab",
     images: img("chatbot-integration-kit"),
     imageLabels: otherLabels,
-    highlights: ["Next.js API route examples", "Prompt and memory patterns", "Deployment guide", "Error handling"],
+    highlights: [
+      "Next.js API route examples",
+      "Prompt and memory patterns",
+      "Deployment guide",
+      "Error handling",
+    ],
     details: [
       { label: "Framework", value: "Next.js 14" },
       { label: "Language", value: "TypeScript" },
@@ -303,7 +363,12 @@ export const products: Product[] = [
     seller: "Pixel House",
     images: img("certificate-templates"),
     imageLabels: otherLabels,
-    highlights: ["25 designs (PDF, PNG)", "A4 and US Letter", "Editable names and dates", "Print-ready"],
+    highlights: [
+      "25 designs (PDF, PNG)",
+      "A4 and US Letter",
+      "Editable names and dates",
+      "Print-ready",
+    ],
     details: [
       { label: "Formats", value: "PDF, PNG" },
       { label: "Designs", value: "25" },
@@ -311,7 +376,13 @@ export const products: Product[] = [
   },
 ];
 
-export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
+export const getProduct = (slug: string) =>
+  products.find((p) => p.slug === slug);
 export const getFeatured = () => products.filter((p) => p.featured);
 export const getRelated = (p: Product, n = 3) =>
-  products.filter((x) => x.slug !== p.slug && (x.category === p.category || x.type === p.type)).slice(0, n);
+  products
+    .filter(
+      (x) =>
+        x.slug !== p.slug && (x.category === p.category || x.type === p.type),
+    )
+    .slice(0, n);

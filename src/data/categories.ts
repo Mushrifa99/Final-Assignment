@@ -5,13 +5,10 @@ export interface Category {
 }
 
 export const categories: Category[] = [
-  { name: "Ebooks", slug: "ebook", blurb: "Guides you can read today" },
-  { name: "Courses", slug: "course", blurb: "Video lessons with certificates" },
-  { name: "Graphic Design", slug: "graphic design", blurb: "Logos, packs and brand kits" },
-  { name: "UI/UX", slug: "ui/ux", blurb: "Figma kits and screens" },
-  { name: "Web Development", slug: "web development", blurb: "Templates and starter code" },
-  { name: "AI Images", slug: "ai images", blurb: "Prompt packs and art" },
-  { name: "Data Analysis", slug: "data analysis", blurb: "Dashboards and datasets" },
-  { name: "AI Integration", slug: "ai integration", blurb: "Add AI to your apps" },
-  { name: "Certificates", slug: "certificates", blurb: "Printable certificate designs" },
+  { name: "Ebooks", slug: "ebooks", blurb: "Guides you can read today" },
+  { name: "AI Prompts", slug: "ai-prompts", blurb: "AI prompts and creative resources" },
+  { name: "Templates", slug: "templates", blurb: "Ready-to-use digital templates" },
+  { name: "Software", slug: "software", blurb: "Useful software and digital tools" },
+  { name: "Graphics & UI Kits", slug: "graphics-ui-kits", blurb: "Graphics, designs and UI kits" },
+  { name: "Programming Courses", slug: "programming-courses", blurb: "Programming lessons and courses" },
 ];

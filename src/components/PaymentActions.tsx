@@ -1,12 +1,7 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Loader2,
-  LockKeyhole,
-  ShieldCheck,
-} from "lucide-react";
+import { Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
 import type { CartItem } from "@/types";
 
 type Gateway = "payhere" | "razorpay" | "stripe";
@@ -54,25 +49,17 @@ type CheckoutResponse = {
 
 declare global {
   interface Window {
-    Razorpay?: new (
-      options: Record<string, unknown>
-    ) => {
+    Razorpay?: new (options: Record<string, unknown>) => {
       open: () => void;
       on: (
         event: string,
-        callback: (response: {
-          error?: { description?: string };
-        }) => void
+        callback: (response: { error?: { description?: string } }) => void,
       ) => void;
     };
   }
 }
 
-export default function PaymentActions({
-  items,
-}: {
-  items: CartItem[];
-}) {
+export default function PaymentActions({ items }: { items: CartItem[] }) {
   const [options, setOptions] = useState<Options | null>(null);
   const [provider, setProvider] = useState<Gateway | "">("");
   const [busy, setBusy] = useState(false);
@@ -101,26 +88,20 @@ export default function PaymentActions({
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.error || "Could not load payment options."
-          );
+          throw new Error(data.error || "Could not load payment options.");
         }
 
         if (!active) return;
 
         setOptions(data as Options);
 
-        setProvider(
-          data.provider ||
-            data.availableGateways?.[0]?.id ||
-            ""
-        );
+        setProvider(data.provider || data.availableGateways?.[0]?.id || "");
       } catch (error) {
         if (active) {
           setMessage(
             error instanceof Error
               ? error.message
-              : "Could not load payment options."
+              : "Could not load payment options.",
           );
         }
       }
@@ -144,7 +125,7 @@ export default function PaymentActions({
         slug: item.slug,
         tier: item.tier,
       })),
-    [items]
+    [items],
   );
 
   const customerValid =
@@ -160,10 +141,7 @@ export default function PaymentActions({
     !busy &&
     (!payhereSelected || customerValid);
 
-  function updateCustomer(
-    field: keyof CustomerDetails,
-    value: string
-  ) {
+  function updateCustomer(field: keyof CustomerDetails, value: string) {
     setCustomer((previous) => ({
       ...previous,
       [field]: value,
@@ -179,10 +157,7 @@ export default function PaymentActions({
       throw new Error("Invalid PayHere payment URL.");
     }
 
-    if (
-      !data.formFields ||
-      typeof data.formFields !== "object"
-    ) {
+    if (!data.formFields || typeof data.formFields !== "object") {
       throw new Error("PayHere payment fields are missing.");
     }
 
@@ -192,17 +167,15 @@ export default function PaymentActions({
     form.action = data.actionUrl;
     form.style.display = "none";
 
-    Object.entries(data.formFields).forEach(
-      ([key, value]) => {
-        const input = document.createElement("input");
+    Object.entries(data.formFields).forEach(([key, value]) => {
+      const input = document.createElement("input");
 
-        input.type = "hidden";
-        input.name = key;
-        input.value = String(value);
+      input.type = "hidden";
+      input.name = key;
+      input.value = String(value);
 
-        form.appendChild(input);
-      }
-    );
+      form.appendChild(input);
+    });
 
     document.body.appendChild(form);
 
@@ -218,7 +191,7 @@ export default function PaymentActions({
       }
 
       const existingScript = document.querySelector(
-        'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+        'script[src="https://checkout.razorpay.com/v1/checkout.js"]',
       );
 
       if (existingScript) {
@@ -229,7 +202,7 @@ export default function PaymentActions({
         existingScript.addEventListener(
           "error",
           () => reject(new Error("Razorpay script failed to load.")),
-          { once: true }
+          { once: true },
         );
 
         return;
@@ -237,8 +210,7 @@ export default function PaymentActions({
 
       const script = document.createElement("script");
 
-      script.src =
-        "https://checkout.razorpay.com/v1/checkout.js";
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
 
       script.async = true;
 
@@ -280,27 +252,23 @@ export default function PaymentActions({
         razorpay_signature: string;
       }) => {
         try {
-          const verified = await fetch(
-            "/api/payments/razorpay/verify",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              credentials: "include",
-              body: JSON.stringify({
-                orderId: data.orderId,
-                ...result,
-              }),
-            }
-          );
+          const verified = await fetch("/api/payments/razorpay/verify", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              orderId: data.orderId,
+              ...result,
+            }),
+          });
 
           const verifiedData = await verified.json();
 
           if (!verified.ok) {
             throw new Error(
-              verifiedData.error ||
-                "Razorpay payment could not be verified."
+              verifiedData.error || "Razorpay payment could not be verified.",
             );
           }
 
@@ -309,15 +277,13 @@ export default function PaymentActions({
           }
 
           window.location.assign(
-            `/order-success?order=${encodeURIComponent(
-              data.orderNumber
-            )}`
+            `/order-success?order=${encodeURIComponent(data.orderNumber)}`,
           );
         } catch (error) {
           setMessage(
             error instanceof Error
               ? error.message
-              : "Payment verification failed."
+              : "Payment verification failed.",
           );
 
           setBusy(false);
@@ -326,9 +292,7 @@ export default function PaymentActions({
     });
 
     checkout.on("payment.failed", (failure) => {
-      setMessage(
-        failure.error?.description || "Razorpay payment failed."
-      );
+      setMessage(failure.error?.description || "Razorpay payment failed.");
 
       setBusy(false);
     });
@@ -349,33 +313,26 @@ export default function PaymentActions({
       }
 
       if (payhereSelected && !customerValid) {
-        throw new Error(
-          "Please complete all PayHere billing details."
-        );
+        throw new Error("Please complete all PayHere billing details.");
       }
 
-      const response = await fetch(
-        "/api/payments/checkout",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
-            items: lines,
-            provider,
-            customer,
-          }),
-        }
-      );
+      const response = await fetch("/api/payments/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          items: lines,
+          provider,
+          customer,
+        }),
+      });
 
       const data = (await response.json()) as CheckoutResponse;
 
       if (!response.ok) {
-        throw new Error(
-          data.error || "Unable to start payment."
-        );
+        throw new Error(data.error || "Unable to start payment.");
       }
 
       // PayHere.
@@ -386,10 +343,7 @@ export default function PaymentActions({
 
       // Stripe.
       if (data.provider === "stripe") {
-        if (
-          typeof data.url !== "string" ||
-          !data.url.startsWith("https://")
-        ) {
+        if (typeof data.url !== "string" || !data.url.startsWith("https://")) {
           throw new Error("Invalid Stripe checkout URL.");
         }
 
@@ -408,7 +362,7 @@ export default function PaymentActions({
       setMessage(
         error instanceof Error
           ? error.message
-          : "Payment could not be started."
+          : "Payment could not be started.",
       );
 
       setBusy(false);
@@ -464,10 +418,8 @@ export default function PaymentActions({
             </div>
           ) : (
             <p className="notice">
-              {options.reason ||
-                "No payment gateways are currently available."}
-              {" "}Configure eligible merchant credentials in
-              {" "}.env.local.
+              {options.reason || "No payment gateways are currently available."}{" "}
+              Configure eligible merchant credentials in .env.local.
             </p>
           )}
         </>
@@ -485,9 +437,7 @@ export default function PaymentActions({
             autoComplete="name"
             value={customer.name}
             disabled={busy}
-            onChange={(event) =>
-              updateCustomer("name", event.target.value)
-            }
+            onChange={(event) => updateCustomer("name", event.target.value)}
           />
 
           <input
@@ -496,9 +446,7 @@ export default function PaymentActions({
             autoComplete="tel"
             value={customer.phone}
             disabled={busy}
-            onChange={(event) =>
-              updateCustomer("phone", event.target.value)
-            }
+            onChange={(event) => updateCustomer("phone", event.target.value)}
           />
 
           <input
@@ -507,9 +455,7 @@ export default function PaymentActions({
             autoComplete="street-address"
             value={customer.address}
             disabled={busy}
-            onChange={(event) =>
-              updateCustomer("address", event.target.value)
-            }
+            onChange={(event) => updateCustomer("address", event.target.value)}
           />
 
           <input
@@ -518,9 +464,7 @@ export default function PaymentActions({
             autoComplete="address-level2"
             value={customer.city}
             disabled={busy}
-            onChange={(event) =>
-              updateCustomer("city", event.target.value)
-            }
+            onChange={(event) => updateCustomer("city", event.target.value)}
           />
 
           <input
@@ -529,9 +473,7 @@ export default function PaymentActions({
             autoComplete="country-name"
             value={customer.country}
             disabled={busy}
-            onChange={(event) =>
-              updateCustomer("country", event.target.value)
-            }
+            onChange={(event) => updateCustomer("country", event.target.value)}
           />
         </div>
       )}
@@ -574,9 +516,9 @@ export default function PaymentActions({
       </div>
 
       <p className="muted tiny">
-        Your order remains pending until the payment gateway
-        sends a valid signed notification and GreenMarket
-        verifies the amount, currency and order reference.
+        Your order remains pending until the payment gateway sends a valid
+        signed notification and GreenMarket verifies the amount, currency and
+        order reference.
       </p>
     </div>
   );

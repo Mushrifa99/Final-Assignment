@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import type { RowDataPacket } from "mysql2";
+import Link from "next/link";
 
 import DashboardNav from "@/components/DashboardNav";
 import AdminReviewActions from "@/components/AdminReviewActions";
@@ -51,6 +52,10 @@ type PaymentRow = RowDataPacket & {
   provider_reference: string | null;
   provider_payment_id: string | null;
   created_at: Date;
+};
+
+type PasswordRequestCount = RowDataPacket & {
+  total: number;
 };
 
 function formatDate(value: Date | string) {
@@ -142,7 +147,7 @@ export default async function AdminDashboard() {
      ORDER BY ur.created_at ASC`
   );
 
-  // All recent payment gateway activity
+  // Recent payment gateway activity
   const [payments] = await database.execute<PaymentRow[]>(
     `SELECT
        o.order_number,
@@ -162,6 +167,17 @@ export default async function AdminDashboard() {
      LIMIT 20`
   );
 
+  // Pending password change requests
+  const [passwordRequests] =
+    await database.execute<PasswordRequestCount[]>(
+      `SELECT COUNT(*) AS total
+       FROM password_change_requests
+       WHERE status = 'pending'`
+    );
+
+  const pendingPasswordRequests =
+    Number(passwordRequests[0]?.total ?? 0);
+
   return (
     <div className="container dash">
       <DashboardNav
@@ -180,6 +196,61 @@ export default async function AdminDashboard() {
               Manage users, review marketplace listings,
               monitor buyer orders and track payment gateways.
             </p>
+          </div>
+        </div>
+
+        {/* Password Change Requests */}
+        <div className="panel">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "15px",
+              flexWrap: "wrap",
+            }}
+          >
+            <div>
+              <h3>Password Change Requests</h3>
+              <p>
+                Review and approve or reject user password change requests.
+              </p>
+            </div>
+
+            <Link
+              href="/dashboard/admin/password-requests"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "11px 18px",
+                borderRadius: "8px",
+                background: "#16a34a",
+                color: "#ffffff",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              View Requests
+
+              <span
+                style={{
+                  minWidth: "24px",
+                  height: "24px",
+                  padding: "0 7px",
+                  borderRadius: "20px",
+                  background: "#ffffff",
+                  color: "#15803d",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "12px",
+                  fontWeight: 800,
+                }}
+              >
+                {pendingPasswordRequests}
+              </span>
+            </Link>
           </div>
         </div>
 
@@ -239,39 +310,24 @@ export default async function AdminDashboard() {
                       key={`${payment.order_number}-${index}`}
                     >
                       <td>{payment.order_number}</td>
-
                       <td>{payment.buyer_name}</td>
-
-                      <td>
-                        {payment.provider.toUpperCase()}
-                      </td>
-
+                      <td>{payment.provider.toUpperCase()}</td>
                       <td>
                         {payment.currency}{" "}
                         {Number(payment.amount).toFixed(2)}
                       </td>
-
                       <td>
-                        <StatusLabel
-                          status={payment.payment_status}
-                        />
+                        <StatusLabel status={payment.payment_status} />
                       </td>
-
                       <td>
-                        <StatusLabel
-                          status={payment.order_status}
-                        />
+                        <StatusLabel status={payment.order_status} />
                       </td>
-
                       <td>
                         {payment.provider_payment_id ||
                           payment.provider_reference ||
                           "Not available"}
                       </td>
-
-                      <td>
-                        {formatDate(payment.created_at)}
-                      </td>
+                      <td>{formatDate(payment.created_at)}</td>
                     </tr>
                   ))}
                 </tbody>

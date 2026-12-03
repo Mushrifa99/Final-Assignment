@@ -2,11 +2,26 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Bot, Send, X } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { Bot, Send, X, ShoppingBag } from "lucide-react";
+
+type ProductResult = {
+  id: number;
+  slug: string;
+  title: string;
+  image: string | null;
+  category: string;
+  type: string;
+  price: number | string;
+  currency: string;
+  description: string | null;
+};
 
 type Message = {
   role: "user" | "assistant";
   content: string;
+  results?: ProductResult[];
 };
 
 export default function AIChatWidget() {
@@ -22,7 +37,6 @@ export default function AIChatWidget() {
     },
   ]);
 
-  // Listen for the footer AI Chat button
   useEffect(() => {
     const handleOpenChat = () => setOpen(true);
 
@@ -40,8 +54,10 @@ export default function AIChatWidget() {
 
     if (!message || busy) return;
 
+    const previousMessages = messages;
+
     const updatedMessages: Message[] = [
-      ...messages,
+      ...previousMessages,
       { role: "user", content: message },
     ];
 
@@ -57,19 +73,32 @@ export default function AIChatWidget() {
         },
         body: JSON.stringify({
           message,
-          history: messages.slice(-6),
+          history: previousMessages.slice(-6).map((item) => ({
+            role: item.role,
+            content: item.content,
+          })),
         }),
       });
 
       const data = await response.json();
 
+      if (!response.ok) {
+        setMessages([
+          ...updatedMessages,
+          {
+            role: "assistant",
+            content: data.error || "AI assistant is unavailable.",
+          },
+        ]);
+        return;
+      }
+
       setMessages([
         ...updatedMessages,
         {
           role: "assistant",
-          content: response.ok
-            ? data.answer
-            : data.error || "AI assistant is unavailable.",
+          content: data.answer || "I couldn't find an answer.",
+          results: Array.isArray(data.results) ? data.results : [],
         },
       ]);
     } catch {
@@ -116,12 +145,60 @@ export default function AIChatWidget() {
 
           <div className="ai-chat-messages" aria-live="polite">
             {messages.map((message, index) => (
-              <p
-                key={index}
-                className={`ai-message ${message.role}`}
-              >
-                {message.content}
-              </p>
+              <div key={index} className={`ai-message-group ${message.role}`}>
+                <p className={`ai-message ${message.role}`}>
+                  {message.content}
+                </p>
+
+                {message.results && message.results.length > 0 && (
+                  <div className="ai-product-results">
+                    {message.results.map((product) => (
+                      <article
+                        className="ai-product-card"
+                        key={product.id}
+                      >
+                        <Link
+                          href={`/marketplace/${encodeURIComponent(product.slug)}`}
+                          className="ai-product-image"
+                          onClick={() => setOpen(false)}
+                        >
+                          {product.image ? (
+                            <Image
+                              src={product.image}
+                              alt={product.title}
+                              width={120}
+                              height={100}
+                              unoptimized
+                            />
+                          ) : (
+                            <ShoppingBag size={32} />
+                          )}
+                        </Link>
+
+                        <div className="ai-product-info">
+                          <span className="ai-product-category">
+                            {product.category}
+                          </span>
+
+                          <strong>{product.title}</strong>
+
+                          <span className="ai-product-price">
+                            {Number(product.price).toFixed(2)} {product.currency}
+                          </span>
+
+                          <Link
+                            href={`/marketplace/${encodeURIComponent(product.slug)}`}
+                            className="ai-product-link"
+                            onClick={() => setOpen(false)}
+                          >
+                            View Product →
+                          </Link>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
 
             {busy && (

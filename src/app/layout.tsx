@@ -7,17 +7,37 @@ import Footer from "@/components/Footer";
 import { CartProvider } from "@/context/CartContext";
 import AIChatWidget from "@/components/AIChatWidget";
 
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  display: "swap",
+});
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: { default: "GreenMarket | Digital products marketplace", template: "%s | GreenMarket" },
-  description: "Buy ebooks, courses, templates and design services from independent creators. Instant digital download.",
+  title: {
+    default: "GreenMarket | Digital products marketplace",
+    template: "%s | GreenMarket",
+  },
+  description:
+    "Buy ebooks, courses, templates and design services from independent creators. Instant digital download.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#02100a" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#02100a",
+};
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className={`${outfit.variable} ${dmSans.variable}`}>
       <body>

@@ -1,7 +1,6 @@
-
+import Image from "next/image";
 import Link from "next/link";
 import {
-  Leaf,
   ShoppingBag,
   BookOpen,
   Store,
@@ -10,8 +9,6 @@ import {
   Headphones,
   Mail,
   ArrowUpRight,
-  Facebook,
-  Instagram,
   Linkedin,
   Github,
   Sparkles,
@@ -35,16 +32,18 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
-
-        {/* Main footer */}
         <div className="footer-grid">
 
           {/* Brand section */}
           <div className="footer-brand">
             <Link href="/" className="brand footer-logo">
-              <span className="footer-logo-icon">
-                <Leaf size={24} />
-              </span>
+              <Image
+                src="/images/logo.svg"
+                alt="GreenMarket Logo"
+                width={42}
+                height={42}
+                priority
+              />
               <span>
                 Green<span className="glow-text">Market</span>
               </span>
@@ -62,56 +61,67 @@ export default function Footer() {
                 <ArrowUpRight size={16} />
               </Link>
 
-              <Link href="/services" className="footer-button footer-button-outline">
+              <Link
+                href="/services"
+                className="footer-button footer-button-outline"
+              >
                 Explore Services
               </Link>
             </div>
 
-            {/* Social media buttons */}
+            {/* Real contact and social links */}
             <div className="footer-socials">
               <a
-                href="https://facebook.com/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="mailto:mushrifa09999@gmail.com"
                 className="footer-social-button"
-                aria-label="Facebook"
+                aria-label="Email"
+                title="Email"
               >
-                <Facebook size={18} />
+                <Mail size={18} />
               </a>
 
               <a
-                href="https://instagram.com/"
+                href="https://github.com/Mushrifa99"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-button"
-                aria-label="Instagram"
+                aria-label="GitHub"
+                title="GitHub"
               >
-                <Instagram size={18} />
+                <Github size={18} />
               </a>
 
               <a
-                href="https://linkedin.com/"
+                href="https://www.linkedin.com/in/fathima-mushrifa99"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-button"
                 aria-label="LinkedIn"
+                title="LinkedIn"
               >
                 <Linkedin size={18} />
               </a>
 
               <a
-                href="https://github.com/"
+                href="https://www.fiverr.com/users/mushrifa99"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-button"
-                aria-label="GitHub"
+                aria-label="Fiverr"
+                title="Fiverr"
               >
-                <Github size={18} />
+                <span className="fiverr-icon">fi</span>
               </a>
             </div>
+
+            <p className="footer-description">
+              <a href="mailto:mushrifa09999@gmail.com">
+                mushrifa09999@gmail.com
+              </a>
+            </p>
           </div>
 
-          {/* Shop links */}
+          {/* Explore links */}
           <div className="footer-column">
             <h4>Explore</h4>
             <ul>
@@ -160,7 +170,7 @@ export default function Footer() {
 
             <ul>
               <li>
-                <a href="mailto:support@greenmarket.example">
+                <a href="mailto:mushrifa09999@gmail.com">
                   <Mail size={16} />
                   Email Support
                 </a>
@@ -186,8 +196,8 @@ export default function Footer() {
                 <Headphones size={20} />
               </span>
               <strong>Need assistance?</strong>
-              <p>Our marketplace team is here to help.</p>
-              <a href="mailto:support@greenmarket.example">
+              <p>Contact us for marketplace support.</p>
+              <a href="mailto:mushrifa09999@gmail.com">
                 Contact Support <ArrowUpRight size={14} />
               </a>
             </div>
@@ -211,7 +221,6 @@ export default function Footer() {
             Back to top ↑
           </a>
         </div>
-
       </div>
     </footer>
   );

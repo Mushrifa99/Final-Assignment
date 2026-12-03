@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import type { RowDataPacket } from "mysql2";
 import { db } from "@/lib/db";
@@ -67,10 +66,7 @@ export async function POST(request: Request) {
     // Validate amount.
     const notificationAmount = Number(data.payhere_amount);
 
-    if (
-      !Number.isFinite(notificationAmount) ||
-      notificationAmount <= 0
-    ) {
+    if (!Number.isFinite(notificationAmount) || notificationAmount <= 0) {
       return new NextResponse("Invalid payment amount", {
         status: 400,
       });
@@ -89,7 +85,7 @@ export async function POST(request: Request) {
          AND p.provider = 'payhere'
        ORDER BY p.id DESC
        LIMIT 1`,
-      [data.order_id]
+      [data.order_id],
     );
 
     const order = rows[0];
@@ -105,8 +101,7 @@ export async function POST(request: Request) {
 
     if (
       databaseAmount.toFixed(2) !== notificationAmount.toFixed(2) ||
-      order.currency.toUpperCase() !==
-        data.payhere_currency.toUpperCase()
+      order.currency.toUpperCase() !== data.payhere_currency.toUpperCase()
     ) {
       console.error("PayHere amount or currency mismatch.", {
         orderNumber: order.order_number,
@@ -130,9 +125,7 @@ export async function POST(request: Request) {
         providerPaymentId: data.payment_id || data.order_id,
         amount: notificationAmount,
         currency: data.payhere_currency,
-        eventId:
-          data.payment_id ||
-          `${data.order_id}:${data.status_code}`,
+        eventId: data.payment_id || `${data.order_id}:${data.status_code}`,
         rawEvent: data,
       });
     }
@@ -146,15 +139,12 @@ export async function POST(request: Request) {
          WHERE order_id = ?
            AND provider = 'payhere'
            AND status <> 'paid'`,
-        [JSON.stringify(data), order.id]
+        [JSON.stringify(data), order.id],
       );
     }
 
     // PayHere status codes -1 and -2 = cancelled or failed.
-    else if (
-      data.status_code === "-1" ||
-      data.status_code === "-2"
-    ) {
+    else if (data.status_code === "-1" || data.status_code === "-2") {
       await db().execute(
         `UPDATE payments
          SET status = 'failed',
@@ -162,7 +152,7 @@ export async function POST(request: Request) {
          WHERE order_id = ?
            AND provider = 'payhere'
            AND status <> 'paid'`,
-        [JSON.stringify(data), order.id]
+        [JSON.stringify(data), order.id],
       );
 
       await db().execute(
@@ -170,7 +160,7 @@ export async function POST(request: Request) {
          SET status = 'cancelled'
          WHERE id = ?
            AND status = 'pending'`,
-        [order.id]
+        [order.id],
       );
     }
 
@@ -186,7 +176,7 @@ export async function POST(request: Request) {
          WHERE order_id = ?
            AND provider = 'payhere'
            AND status = 'paid'`,
-        [JSON.stringify(data), order.id]
+        [JSON.stringify(data), order.id],
       );
 
       await db().execute(
@@ -194,7 +184,7 @@ export async function POST(request: Request) {
          SET status = 'refunded'
          WHERE id = ?
            AND status = 'paid'`,
-        [order.id]
+        [order.id],
       );
     }
 

@@ -8,7 +8,13 @@ import type { Product } from "@/types";
 
 type Sort = "popular" | "price-asc" | "price-desc" | "rating";
 
-export default function MarketplaceBrowser({ products, initialCategory = "all" }: { products: Product[]; initialCategory?: string }) {
+export default function MarketplaceBrowser({
+  products,
+  initialCategory = "all",
+}: {
+  products: Product[];
+  initialCategory?: string;
+}) {
   const [category, setCategory] = useState(initialCategory);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("popular");
@@ -17,8 +23,14 @@ export default function MarketplaceBrowser({ products, initialCategory = "all" }
     const q = query.trim().toLowerCase();
     const list = products.filter(
       (p) =>
-        (category === "all" || p.category === category) &&
-        (!q || `${p.title} ${p.tagline} ${p.category}`.toLowerCase().includes(q))
+        category === "all" ||
+        (p.category?.toLowerCase().replace(/[^a-z0-9]/g, "") ===
+          categories
+            .find((c) => c.slug === category)
+            ?.name.toLowerCase()
+            .replace(/[^a-z0-9]/g, "") &&
+          (!q ||
+            `${p.title} ${p.tagline} ${p.category}`.toLowerCase().includes(q))),
     );
     const sorters: Record<Sort, (a: Product, b: Product) => number> = {
       popular: (a, b) => b.sales - a.sales,
@@ -34,7 +46,15 @@ export default function MarketplaceBrowser({ products, initialCategory = "all" }
       <div className="toolbar">
         <div className="toolbar-row">
           <div style={{ position: "relative", flex: 1, minWidth: 200 }}>
-            <Search size={18} style={{ position: "absolute", left: 14, top: 14, color: "var(--muted)" }} />
+            <Search
+              size={18}
+              style={{
+                position: "absolute",
+                left: 14,
+                top: 14,
+                color: "var(--muted)",
+              }}
+            />
             <input
               className="input"
               style={{ paddingLeft: "2.6rem" }}
@@ -44,7 +64,12 @@ export default function MarketplaceBrowser({ products, initialCategory = "all" }
               aria-label="Search products"
             />
           </div>
-          <select className="input" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort products">
+          <select
+            className="input"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            aria-label="Sort products"
+          >
             <option value="popular">Most popular</option>
             <option value="rating">Top rated</option>
             <option value="price-asc">Price: low to high</option>
@@ -52,11 +77,18 @@ export default function MarketplaceBrowser({ products, initialCategory = "all" }
           </select>
         </div>
         <div className="chips">
-          <button className={`chip ${category === "all" ? "active" : ""}`} onClick={() => setCategory("all")}>
+          <button
+            className={`chip ${category === "all" ? "active" : ""}`}
+            onClick={() => setCategory("all")}
+          >
             All
           </button>
           {categories.map((c) => (
-            <button key={c.slug} className={`chip ${category === c.slug ? "active" : ""}`} onClick={() => setCategory(c.slug)}>
+            <button
+              key={c.slug}
+              className={`chip ${category === c.slug ? "active" : ""}`}
+              onClick={() => setCategory(c.slug)}
+            >
               {c.name}
             </button>
           ))}

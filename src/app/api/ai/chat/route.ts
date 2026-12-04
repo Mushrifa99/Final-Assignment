@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -12,26 +11,60 @@ type ChatMessage = {
 };
 
 const STOP_WORDS = new Set([
-  "the", "and", "for", "with", "can", "you", "help",
-  "find", "show", "me", "please", "want", "need",
-  "looking", "search", "some", "any", "what", "are",
-  "is", "how", "about", "from", "have", "get", "give",
-  "available", "products", "product", "services", "service",
-  "courses", "course", "greenmarket", "recommend",
-  "recommendations", "browse", "do", "does", "there",
+  "the",
+  "and",
+  "for",
+  "with",
+  "can",
+  "you",
+  "help",
+  "find",
+  "show",
+  "me",
+  "please",
+  "want",
+  "need",
+  "looking",
+  "search",
+  "some",
+  "any",
+  "what",
+  "are",
+  "is",
+  "how",
+  "about",
+  "from",
+  "have",
+  "get",
+  "give",
+  "available",
+  "products",
+  "product",
+  "services",
+  "service",
+  "courses",
+  "course",
+  "greenmarket",
+  "recommend",
+  "recommendations",
+  "browse",
+  "do",
+  "does",
+  "there",
 ]);
 
 function getSearchWords(message: string): string[] {
   return [
     ...new Set(
-      (message.toLowerCase().match(/[a-z0-9]{3,}/g) || [])
-        .filter((word) => !STOP_WORDS.has(word))
+      (message.toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(
+        (word) => !STOP_WORDS.has(word),
+      ),
     ),
   ].slice(0, 6);
 }
 
 function getCatalogueIntent(
-  message: string
+  message: string,
 ): "products" | "services" | "courses" | "all" | null {
   const text = message.toLowerCase();
 
@@ -39,18 +72,26 @@ function getCatalogueIntent(
     return "services";
   }
 
-  if (/\b(course|courses|class|classes|training|lessons|enrollment|enrolment)\b/.test(text)) {
+  if (
+    /\b(course|courses|class|classes|training|lessons|enrollment|enrolment)\b/.test(
+      text,
+    )
+  ) {
     return "courses";
   }
 
   if (
-    /\b(product|products|ebook|ebooks|e-book|e-books|pdf|pdfs|template|templates|prompt|prompts|playbook|handbook|graphics|kit|kits)\b/.test(text)
+    /\b(product|products|ebook|ebooks|e-book|e-books|pdf|pdfs|template|templates|prompt|prompts|playbook|handbook|graphics|kit|kits)\b/.test(
+      text,
+    )
   ) {
     return "products";
   }
 
   if (
-    /\b(catalogue|catalog|browse|what do you sell|what is available|all listings)\b/.test(text)
+    /\b(catalogue|catalog|browse|what do you sell|what is available|all listings)\b/.test(
+      text,
+    )
   ) {
     return "all";
   }
@@ -60,17 +101,20 @@ function getCatalogueIntent(
 
 function createSearchConditions(
   words: string[],
-  columns: string[]
+  columns: string[],
 ): { sql: string; params: string[] } {
   if (!words.length) {
     return { sql: "", params: [] };
   }
 
-  const sql = words.map(() =>
-    `(${columns.map(
-      (column) => `LOWER(COALESCE(${column}, '')) LIKE ?`
-    ).join(" OR ")})`
-  ).join(" OR ");
+  const sql = words
+    .map(
+      () =>
+        `(${columns
+          .map((column) => `LOWER(COALESCE(${column}, '')) LIKE ?`)
+          .join(" OR ")})`,
+    )
+    .join(" OR ");
 
   return {
     sql: `AND (${sql})`,
@@ -153,7 +197,7 @@ async function searchProducts(words: string[]) {
     ORDER BY p.created_at DESC
     LIMIT 8
     `,
-    search.params
+    search.params,
   );
 
   return rows;
@@ -185,7 +229,7 @@ async function searchServices(words: string[]) {
     ORDER BY s.created_at DESC
     LIMIT 8
     `,
-    search.params
+    search.params,
   );
 
   if (!services.length) return [];
@@ -200,7 +244,7 @@ async function searchServices(words: string[]) {
     WHERE service_id IN (${placeholders})
     ORDER BY FIELD(name, 'Basic', 'Standard', 'Premium')
     `,
-    ids
+    ids,
   );
 
   return services.map((service) => ({
@@ -233,7 +277,7 @@ async function searchCourses(words: string[]) {
     ORDER BY created_at DESC
     LIMIT 8
     `,
-    search.params
+    search.params,
   );
 
   return rows;
@@ -259,7 +303,7 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json(
         { error: "Please sign in to use GreenMarket AI." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -269,7 +313,7 @@ export async function POST(request: Request) {
     if (!message || message.length > 2000) {
       return NextResponse.json(
         { error: "Message must be between 1 and 2,000 characters." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -278,7 +322,7 @@ export async function POST(request: Request) {
     if (!apiKey) {
       return NextResponse.json(
         { error: "Gemini API key is not configured." },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
@@ -337,15 +381,20 @@ export async function POST(request: Request) {
     // Services are read from the approved services table.
     if (intent === "services") {
       const answer = catalogue.services.length
-        ? catalogue.services.map((service) => {
-            const packages = service.packages.length
-              ? service.packages.map((pkg) =>
-                  `- ${pkg.name}: ${formatPrice(pkg.price, pkg.currency)}`
-                ).join("\n")
-              : "- No packages or prices listed.";
+        ? catalogue.services
+            .map((service) => {
+              const packages = service.packages.length
+                ? service.packages
+                    .map(
+                      (pkg) =>
+                        `- ${pkg.name}: ${formatPrice(pkg.price, pkg.currency)}`,
+                    )
+                    .join("\n")
+                : "- No packages or prices listed.";
 
-            return `${service.title}\n${service.description || ""}\n${packages}`;
-          }).join("\n\n")
+              return `${service.title}\n${service.description || ""}\n${packages}`;
+            })
+            .join("\n\n")
         : "There are currently no approved services available in GreenMarket.";
 
       return NextResponse.json({ answer });
@@ -354,9 +403,12 @@ export async function POST(request: Request) {
     // Courses are read from the approved courses table.
     if (intent === "courses") {
       const answer = catalogue.courses.length
-        ? catalogue.courses.map((course) =>
-            `${course.title}\nLevel: ${course.level || "Not specified"}\nPrice: ${formatPrice(course.price, course.currency)}`
-          ).join("\n\n")
+        ? catalogue.courses
+            .map(
+              (course) =>
+                `${course.title}\nLevel: ${course.level || "Not specified"}\nPrice: ${formatPrice(course.price, course.currency)}`,
+            )
+            .join("\n\n")
         : "There are currently no matching approved courses available.";
 
       return NextResponse.json({ answer });
@@ -366,9 +418,9 @@ export async function POST(request: Request) {
       const sections = [
         catalogue.products.length
           ? "APPROVED PRODUCTS\n" +
-            catalogue.products.map((p) =>
-              `- ${p.title}: ${formatPrice(p.price, p.currency)}`
-            ).join("\n")
+            catalogue.products
+              .map((p) => `- ${p.title}: ${formatPrice(p.price, p.currency)}`)
+              .join("\n")
           : "No approved products found.",
 
         catalogue.services.length
@@ -378,9 +430,9 @@ export async function POST(request: Request) {
 
         catalogue.courses.length
           ? "APPROVED COURSES\n" +
-            catalogue.courses.map((c) =>
-              `- ${c.title}: ${formatPrice(c.price, c.currency)}`
-            ).join("\n")
+            catalogue.courses
+              .map((c) => `- ${c.title}: ${formatPrice(c.price, c.currency)}`)
+              .join("\n")
           : "No approved courses found.",
       ];
 
@@ -396,13 +448,12 @@ export async function POST(request: Request) {
             const candidate = item as Record<string, unknown>;
 
             return (
-              (candidate.role === "user" ||
-                candidate.role === "assistant") &&
+              (candidate.role === "user" || candidate.role === "assistant") &&
               typeof candidate.content === "string"
             );
           })
           .slice(-6)
-          .map((item) => ({
+          .map((item: ChatMessage) => ({
             role: item.role,
             content: item.content.slice(0, 1500),
           }))
@@ -415,8 +466,9 @@ export async function POST(request: Request) {
       })),
       {
         role: "user",
-        parts: [{
-          text: `
+        parts: [
+          {
+            text: `
 Customer message:
 ${message}
 
@@ -425,12 +477,12 @@ ${JSON.stringify(catalogue, null, 2)}
 
 Answer helpfully. Do not invent catalogue items or prices.
           `.trim(),
-        }],
+          },
+        ],
       },
     ];
 
-    const model =
-      process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+    const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
 
     const aiResponse = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -451,7 +503,7 @@ Answer helpfully. Do not invent catalogue items or prices.
           },
         }),
         cache: "no-store",
-      }
+      },
     );
 
     const data = await aiResponse.json();
@@ -461,11 +513,12 @@ Answer helpfully. Do not invent catalogue items or prices.
 
       return NextResponse.json(
         {
-          error: aiResponse.status === 429
-            ? "Gemini usage limit reached. Please try again later."
-            : "Gemini AI is temporarily unavailable.",
+          error:
+            aiResponse.status === 429
+              ? "Gemini usage limit reached. Please try again later."
+              : "Gemini AI is temporarily unavailable.",
         },
-        { status: 502 }
+        { status: 502 },
       );
     }
 
@@ -477,7 +530,7 @@ Answer helpfully. Do not invent catalogue items or prices.
     if (!answer) {
       return NextResponse.json(
         { error: "Gemini returned an empty response." },
-        { status: 502 }
+        { status: 502 },
       );
     }
 
@@ -487,7 +540,7 @@ Answer helpfully. Do not invent catalogue items or prices.
 
     return NextResponse.json(
       { error: "Could not contact GreenMarket AI. Please try again." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

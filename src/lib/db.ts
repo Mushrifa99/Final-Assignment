@@ -6,16 +6,19 @@ let pool: mysql.Pool | null = null;
 
 export function db(): mysql.Pool {
   if (!pool) {
-    const caCertificate = process.env.DB_SSL_CA
-      ? process.env.DB_SSL_CA.replace(/\\n/g, "\n")
-      : process.env.DB_SSL_CA_PATH
-        ? fs.readFileSync(process.env.DB_SSL_CA_PATH, "utf8")
-        : undefined;
+    let caCertificate: string | undefined;
+
+    if (process.env.DB_SSL_CA) {
+      caCertificate = process.env.DB_SSL_CA.replace(/\\n/g, "\n");
+    } else if (process.env.DB_SSL_CA_PATH) {
+      caCertificate = fs.readFileSync(
+        process.env.DB_SSL_CA_PATH,
+        "utf8"
+      );
+    }
 
     if (!caCertificate) {
-      throw new Error(
-        "Missing DB_SSL_CA or DB_SSL_CA_PATH environment variable"
-      );
+      throw new Error("Missing TiDB SSL certificate");
     }
 
     pool = mysql.createPool({
